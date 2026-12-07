@@ -1195,25 +1195,34 @@ function getWanDMs(){
 			ipv4Status	: ".IP.IPv4Status",
 			ipv6Status	: ".IP.IPv6Status"
 		};
+		$interface = $interfaceDMs["interface"];
+		$instval= explode(",",getInstanceIds($interface));
+		wanCheckLoopCPEI: for($a= 1; $a <= count($instval); $a++) {
+			$activelink = getStr($interface+$a+$interfaceDMs["wanStatus"]);
+			if($activelink == "true" || $activelink == "Up" || $activelink == "Active"){
+				$ipv4_status_dm = $interface+$a+$interfaceDMs["ipv4Status"];
+				$ipv6_status_dm = $interface+$a+$interfaceDMs["ipv6Status"];
+				break wanCheckLoopCPEI;
+			}
+		}
 	} else {
+		$interfaceNumberOfEntries = getStr("Device.X_RDK_WanManager.InterfaceNumberOfEntries");
 		$interfaceDMs = {
 			interface	: "Device.X_RDK_WanManager.Interface.",
 			wanStatus	: ".Status",
-			ipv4Status      : ".VirtualInterface.1.IP.IPv4Status",
-			ipv6Status      : ".VirtualInterface.1.IP.IPv6Status"
+			ipv4Status	: ".VirtualInterface.1.IP.IPv4Status",
+			ipv6Status	: ".VirtualInterface.1.IP.IPv6Status"
 		};
-	}
-	$interface = $interfaceDMs["interface"];
-	$instval= explode(",",getInstanceIds($interface));
-	wanCheckLoop: for($a= 1; $a <= count($instval);$a++) {
-		$activelink = getStr($interface+$a+$interfaceDMs["wanStatus"]);
-		if($activelink == "true" || $activelink == "Up" || $activelink == "Active"){
-			$ipv4_status_dm = $interface+$a+$interfaceDMs["ipv4Status"];
-			$ipv6_status_dm = $interface+$a+$interfaceDMs["ipv6Status"];
-			break wanCheckLoop;
+		wanCheckLoopWM: for($a= 1; $a <= $interfaceNumberOfEntries; $a++) {
+			$activelink = getStr($interface+$a+$interfaceDMs["wanStatus"]);
+			if($activelink == "true" || $activelink == "Up" || $activelink == "Active"){
+				$ipv4_status_dm = $interface+$a+$interfaceDMs["ipv4Status"];
+				$ipv6_status_dm = $interface+$a+$interfaceDMs["ipv6Status"];
+				break wanCheckLoopWM;
+			}
 		}
 	}
-	return {ipv4status:$ipv4_status_dm , ipv6status:$ipv6_status_dm };
+	return {ipv4status:$ipv4_status_dm , ipv6status:$ipv6_status_dm};
 }
 
 /**
