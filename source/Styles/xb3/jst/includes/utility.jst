@@ -1213,6 +1213,7 @@ function getWanDMs(){
 			ipv4Status	: ".VirtualInterface.1.IP.IPv4Status",
 			ipv6Status	: ".VirtualInterface.1.IP.IPv6Status"
 		};
+		$interface = $interfaceDMs["interface"];
 		wanCheckLoopWM: for($a= 1; $a <= $interfaceNumberOfEntries; $a++) {
 			$activelink = getStr($interface+$a+$interfaceDMs["wanStatus"]);
 			if($activelink == "true" || $activelink == "Up" || $activelink == "Active"){
