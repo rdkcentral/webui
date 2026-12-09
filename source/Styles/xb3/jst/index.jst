@@ -134,6 +134,19 @@ $psmMode = $DeviceControl_value['psmMode'];
 		$LanGwIPv6 = $LanGwIP['ulaAddr'];
 	}
 function wan_status(){
+	// Shared /tmp storage keeps this cache independent of the browser session.
+	$wan_status_cache_file = "/tmp/webui_wan_status.cache";
+	if(file_exists($wan_status_cache_file)){
+		$wan_status_cache = explode("|", file_get_contents($wan_status_cache_file));
+		if(count($wan_status_cache) == 2){
+			$wan_status_cache_time = parseInt($wan_status_cache[0], 10);
+			$wan_status_cache_age = Date.now() - $wan_status_cache_time;
+			if(!isNaN($wan_status_cache_time) && $wan_status_cache_age >= 0 && $wan_status_cache_age < 10000 &&
+				($wan_status_cache[1] == "true" || $wan_status_cache[1] == "false")){
+				return $wan_status_cache[1] == "true";
+			}
+		}
+	}
 	$wan_connection=false;
 	$ipv4_status='';
 	$ipv6_status='';
@@ -150,6 +163,11 @@ function wan_status(){
 	$ipv4_status =  getStr($ipv4_status_dm);
 	$ipv6_status =  getStr($ipv6_status_dm);
 	if(strtoupper($ipv6_status) == 'UP' || strtoupper($ipv4_status) == 'UP'){$wan_connection=true;}else{$wan_connection=false;}
+	$wan_status_cache_handle = fopen($wan_status_cache_file, "w");
+	if($wan_status_cache_handle){
+		fwrite($wan_status_cache_handle, Date.now()+"|"+$wan_connection);
+		fclose($wan_status_cache_handle);
+	}
 	return $wan_connection;
 }
 if(!$isMSO) {
