@@ -54,6 +54,7 @@ $(document).ready(function() {
 		$(".div_mta").remove();
 	}
 	var wanType="<?% echo ($wanType);?>"
+	var modelName="<?% echo ($modelName);?>"
 	if (wanType == "DSL"){
 		$(".div_cm").remove();
 		$(".div_mta").remove();
@@ -64,7 +65,12 @@ $(document).ready(function() {
 		$(".div_down").remove();
 		$(".div_code").remove();
 	} else {
-		$(".div_dsl").remove();
+		// For XER10 devices, preserve the WAN Port container
+		if (modelName === "XER10") {
+			$(".div_dsl").not(".div_dsl_wan_port_xer10").remove();
+		} else {
+			$(".div_dsl").remove();
+		}
 	}
 	// now we can show target content
 	$("#content_network").css('display', 'inline-block');
@@ -251,6 +257,19 @@ function sec2dhm($sec)
 			$WANIPv4 = '';
 			$WANIPv4Gateway =''; 
 		}
+	}
+	// WAN Port Details Fetching for XER10 Ethernet Router
+	$modelName = getStr("Device.DeviceInfo.ModelName");
+	if($modelName == "XER10") {
+		$wanPort = getStr("Device.Ethernet.X_RDKCENTRAL-COM_WAN.Port");
+		$portNo = parseInt($wanPort) + 1;
+		$wanPortStatus = getStr("Device.Ethernet.Interface."+$portNo+".Status");
+		$wanPortMAC = getStr("Device.Ethernet.Interface."+$portNo+".MACAddress");
+		$wanPortSpeed = getStr("Device.Ethernet.Interface."+$portNo+".CurrentBitRate");
+		if (empty($wanPortSpeed)) {
+			$wanPortSpeed = getStr("Device.Ethernet.Interface."+$portNo+".MaxBitRate");
+		}
+		$wanPortName = getStr("Device.Ethernet.Interface."+$portNo+".Name");
 	}
 ?>
 <div id="content_network">
@@ -1080,12 +1099,52 @@ for ($i=1, $j=1; $i<count($ec_ids); $i++)
 		}
 	}
 ?>
-<div class="module forms div_dsl">
+<div class="module forms div_dsl<?% if($modelName == "XER10") { ?> div_dsl_wan_port_xer10<?% } ?>">
 	<h2 id="netsetmess43">WAN Port</h2>
  	<div class="form-row">
 		<span class="readonlyLabel" class="netAlign networkColor" id="netsetmess44">Port Detail:</span>
 		<span class="value" id="<?% echo($idwanconn); ?>"><?% echo ($wan_port_value); ?></span>
 	</div>
+	<?% if($modelName == "XER10") { ?>
+	<div class="form-row odd">
+		<span class="readonlyLabel" class="netAlign networkColor">WAN Link Speed:</span>
+		<span class="value">
+			<?% 
+				$lspeed = $wanPortSpeed;
+				$lunit = " Mbps";
+				if (empty($lspeed)) {
+					$lspeed = "Not Connected";
+					$lunit = "";
+				}
+				else if (intval($lspeed) < 0) {
+					$lspeed = "Not Connected";
+					$lunit = "";
+				}
+				echo($lspeed + $lunit);
+			?>
+		</span>
+	</div>
+	<div class="form-row">
+		<span class="readonlyLabel" class="netAlign networkColor">WAN Port Status:</span>
+		<span class="value">
+			<?% 
+				if ($wanPortStatus == "Up") {
+					echo("Active");
+				} else {
+					echo("Inactive");
+				}
+			?>
+		</span>
+	</div>
+	<div class="form-row odd">
+		<span class="readonlyLabel" class="netAlign networkColor">WAN Port MAC:</span>
+		<span class="value"><?% echo(strtoupper($wanPortMAC));?></span>
+	</div>
+	<div class="form-row">
+		<span class="readonlyLabel" class="netAlign networkColor">WAN Port Interface:</span>
+		<span class="value"><?% echo($wanPortName);?></span>
+	</div>
+	<?% } ?>
 </div>
 </div> <!-- end #container -->
 <?% include('includes/footer.jst'); ?>
