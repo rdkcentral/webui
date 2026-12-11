@@ -54,6 +54,7 @@ $(document).ready(function() {
 		$(".div_mta").remove();
 	}
 	var wanType="<?% echo ($wanType);?>"
+	var modelName="<?% echo ($modelName);?>"
 	if (wanType == "DSL"){
 		$(".div_cm").remove();
 		$(".div_mta").remove();
@@ -64,7 +65,12 @@ $(document).ready(function() {
 		$(".div_down").remove();
 		$(".div_code").remove();
 	} else {
-		$(".div_dsl").remove();
+		// For XER10 devices, preserve the WAN Port container
+		if (modelName === "XER10") {
+			$(".div_dsl").not(".div_dsl_wan_port_xer10").remove();
+		} else {
+			$(".div_dsl").remove();
+		}
 	}
 	// now we can show target content
 	$("#content_network").css('display', 'inline-block');
@@ -1093,7 +1099,7 @@ for ($i=1, $j=1; $i<count($ec_ids); $i++)
 		}
 	}
 ?>
-<div class="module forms div_dsl">
+<div class="module forms div_dsl<?% if($modelName == "XER10") { ?> div_dsl_wan_port_xer10<?% } ?>">
 	<h2 id="netsetmess43">WAN Port</h2>
  	<div class="form-row">
 		<span class="readonlyLabel" class="netAlign networkColor" id="netsetmess44">Port Detail:</span>
