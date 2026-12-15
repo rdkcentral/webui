@@ -254,7 +254,7 @@ function sec2dhm($sec)
 	}
 	// WAN Port Details Fetching for XER10 Ethernet Router
 	$modelName = getStr("Device.DeviceInfo.ModelName");
-	if($modelName == "XER10") {
+	if($modelName == "SCER11BEL") {
 		$wanPort = getStr("Device.Ethernet.X_RDKCENTRAL-COM_WAN.Port");
 		$portNo = parseInt($wanPort) + 1;
 		$wanPortStatus = getStr("Device.Ethernet.Interface."+$portNo+".Status");
@@ -1099,7 +1099,7 @@ for ($i=1, $j=1; $i<count($ec_ids); $i++)
 		<span class="readonlyLabel" class="netAlign networkColor" id="netsetmess44">Port Detail:</span>
 		<span class="value" id="<?% echo($idwanconn); ?>"><?% echo ($wan_port_value); ?></span>
 	</div>
-	<?% if($modelName == "XER10") { ?>
+	<?% if($modelName == "SCER11BEL") { ?>
 	<div class="form-row odd">
 		<span class="readonlyLabel" class="netAlign networkColor">WAN Link Speed:</span>
 		<span class="value">
