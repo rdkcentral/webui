@@ -1,0 +1,45 @@
+name: JST Parse Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jst-parse-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jst-parse-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build jst compiler (optional)
+        if: vars.JST_REPO_URL != ''
+        run: |
+          git clone "${{ vars.JST_REPO_URL }}" jst-src
+          cd jst-src
+          git checkout "${{ vars.JST_REF || 'topic/tiny_rdk_top' }}"
+          mkdir build && cd build
+          cmake -DBUILD_TESTING=OFF ..
+          make -j"$(nproc)"
+          echo "JST_BIN=$PWD/jst" >> "$GITHUB_ENV"
+
+      - name: Check jst availability
+        id: jstcheck
+        run: |
+          if [ -n "${JST_BIN:-}" ] || command -v jst >/dev/null 2>&1; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::jst binary not found. Set repository variable JST_REPO_URL to build it from source, or install jst on the runner. Skipping parse check."
+          fi
+
+      - name: Run JST parse check
+        if: steps.jstcheck.outputs.available == 'true'
+        run: ./scripts/jst_parse_check.sh
