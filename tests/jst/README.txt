@@ -50,3 +50,48 @@ Procedure to test jst against webui
       ../testGroup.webui
 
 
+CI test details
+===============
+
+The ".github/workflows/jst-syntax.yml" workflow runs on pushes and pull
+requests. It provides these checks:
+
+PHP:
+
+1. Use PHP 5.6 to lint every .php file under source/.
+2. Run standalone helper tests in tests/php/ with PHPUnit 5.7.
+
+JST:
+
+1. Clone and build the javascript-templates dependency.
+2. Parse every xb3 and xb6 .jst template with jst --parse-only.
+3. Compile every template with jst -c.
+
+Browser-side output:
+
+1. Flatten template includes and server-side code.
+2. Validate HTML tag structure.
+3. Parse inline JavaScript with Node.js through Jest.
+
+
+Local test details
+=================
+
+PHP syntax and unit tests (PHP 5.6 and PHPUnit 5.7):
+
+    find source -type f -name '*.php' -print0 | sort -z | xargs -0 -n1 php -l
+    phpunit --configuration phpunit.xml.dist
+
+Browser-side HTML and JavaScript tests:
+
+    npx --yes jest@29 --runInBand tests/jst/test_jst_frontend.test.js
+
+JST parse and compile tests:
+
+1. Build javascript-templates and copy its jst_prefix.js and jst_suffix.js
+   files to /usr/video_analytics/.
+2. Set JST_BIN to the built jst executable and JST_JSTS to its jsts directory.
+3. Run:
+
+    JST_BIN=/path/to/jst/build/jst JST_JSTS=/path/to/jst/jsts \
+        python3 tests/jst/test_jst_syntax.py
