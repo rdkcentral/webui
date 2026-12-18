@@ -1,0 +1,75 @@
+name: JST Template Syntax
+
+on:
+  push:
+    branches: [ main, 'sprint/**', 'release/**', develop ]
+  pull_request:
+    branches: [ main, 'sprint/**', 'release/**', topic/RDK*, develop ]
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: Lint all PHP files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout webui
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 5.6
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '5.6'
+          tools: phpunit:5.7.27
+
+      - name: Run PHP syntax checks
+        run: |
+          set -o pipefail
+          find source -type f -name '*.php' -print0 | sort -z | xargs -0 -n1 php -l
+
+      - name: Run PHP unit tests
+        run: phpunit --configuration phpunit.xml.dist
+
+  jst-syntax:
+    name: Parse and compile all .jst templates
+    runs-on: ubuntu-latest
+    env:
+      JST_REF: develop
+
+    steps:
+      - name: Checkout webui
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake build-essential libcurl4-openssl-dev libssl-dev
+
+      - name: Clone jst
+        run: git clone --depth 1 --branch "$JST_REF" https://github.com/rdkcentral/javascript-templates.git "$RUNNER_TEMP/jst"
+
+      - name: Build jst
+        run: |
+          cmake -S "$RUNNER_TEMP/jst" -B "$RUNNER_TEMP/jst/build"
+          cmake --build "$RUNNER_TEMP/jst/build" --parallel
+
+      - name: Install jst runtime files
+        run: |
+          sudo mkdir -p /usr/video_analytics
+          sudo cp "$RUNNER_TEMP/jst/jsts/jst_prefix.js" "$RUNNER_TEMP/jst/jsts/jst_suffix.js" /usr/video_analytics/
+
+      - name: Run JST syntax tests
+        env:
+          JST_BIN: ${{ runner.temp }}/jst/build/jst
+          JST_JSTS: ${{ runner.temp }}/jst/jsts
+        run: python3 tests/jst/test_jst_syntax.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate browser-side HTML and JavaScript with Jest
+        run: npx --yes jest@29 --runInBand tests/jst/test_jst_frontend.test.js
