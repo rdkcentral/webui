@@ -25,6 +25,14 @@ DEFAULT_LANG=`dmcli eRT getv Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB
 PARTNER_PRODUCTNAME=`dmcli eRT getv Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.productname | grep value | cut -f3 -d : | cut -f2 -d " "`
 PARTNER_ID=`dmcli eRT getv Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.PartnerId | grep value | cut -f3 -d : | cut -f2 -d " "`
 
+# HTML-escape syndication values before embedding them in the generated page
+html_escape() {
+  printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\&#39;/g"
+}
+PARTNER_LOGO_FILE=`html_escape "$PARTNER_LOGO_FILE"`
+PARTNER_BRANDNAME=`html_escape "$PARTNER_BRANDNAME"`
+PARTNER_PRODUCTNAME=`html_escape "$PARTNER_PRODUCTNAME"`
+
 if [ "$PARTNER_ID" == "comcast" ];then
   LOGO='<!-- XFINITY logo placement -->
     <?xml version="1.0" encoding="UTF-8" standalone="no"?>

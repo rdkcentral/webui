@@ -70,6 +70,15 @@
 	$defaultKeyPassphrase1	= $wifi_value['defaultKeyPassphrase1'];
 	$defaultSSID2		= $wifi_value['defaultSSID2'];
 	$defaultKeyPassphrase2	= $wifi_value['defaultKeyPassphrase2'];
+	function encodeJsString($value) {
+		if (typeof($value) != "string") $value = "";
+		return json_encode($value)
+			.replace(/&/g, "\\u0026")
+			.replace(/</g, "\\u003C")
+			.replace(/>/g, "\\u003E")
+			.replace(/\u2028/g, "\\u2028")
+			.replace(/\u2029/g, "\\u2029");
+	}
 	//don't show current password for mso user
 	$password_mso_user = !($_SESSION["loginuser"] == "mso");
 	$Mesh_Enable 	= getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_xOpsDeviceMgmt.Mesh.Enable");
@@ -194,19 +203,19 @@ $(document).ready(function() {
 	}, '<?% echo("SSID containing \"optimumwifi\", \"TWCWiFi\", \"cablewifi\", \"xfinity\" and \"xfinitywifi\" are reserved !");?>');
     $.validator.addMethod("not_defaulSSID1", function(value, element, param) {
 		//prevent users to set defaul-SSID as ssid
-		return value.toLowerCase() != "<?% echo( $defaultSSID1); ?>".toLowerCase();
+		return value.toLowerCase() != <?% echo( encodeJsString($defaultSSID1) ); ?>.toLowerCase();
 	}, 'Choose a different Network Name (SSID) (<?% echo( $radioband1); ?>GHz) than the one provided on your gateway.');
     $.validator.addMethod("not_defaulPassword1", function(value, element, param) {
 		//prevent users to set defaul-Password as Password
-		return value != "<?% echo( $defaultKeyPassphrase1); ?>";
+		return value != <?% echo( encodeJsString($defaultKeyPassphrase1) ); ?>;
 	}, 'Choose a different Network Password (<?% echo( $radioband1); ?>GHz) than the one provided on your gateway.');
     $.validator.addMethod("not_defaulSSID2", function(value, element, param) {
 		//prevent users to set defaul-SSID as ssid
-		return value.toLowerCase() != "<?% echo( $defaultSSID2); ?>".toLowerCase();
+		return value.toLowerCase() != <?% echo( encodeJsString($defaultSSID2) ); ?>.toLowerCase();
 	}, 'Choose a different Network Name (SSID) (<?% echo( $radioband2); ?> GHz) than the one provided on your gateway.');
     $.validator.addMethod("not_defaulPassword2", function(value, element, param) {
 		//prevent users to set defaul-Password as Password
-		return value != "<?% echo( $defaultKeyPassphrase2); ?>";
+		return value != <?% echo( encodeJsString($defaultKeyPassphrase2) ); ?>;
 	}, 'Choose a different Network Password (<?% echo( $radioband2); ?> GHz) than the one provided on your gateway.');
     // XFSETUP HOME xfinitywifi cablewifi
     // a term starting with the following combination of text in uppercase or lowercase should not be allowed
@@ -305,8 +314,8 @@ wpa2psk ==> 8 to 63 Ascii characters
 function set_config(jsConfig)
 {
 	// alert(jsConfig);
-	var network_name_1= '<?% echo( $wifi_value['network_name']); ?>';
-	var network_name_2= '<?% echo( $wifi_value['network_name1']); ?>';
+	var network_name_1= <?% echo( encodeJsString($wifi_value['network_name']) ); ?>;
+	var network_name_2= <?% echo( encodeJsString($wifi_value['network_name1']) ); ?>;
 	jProgress('<?% echo("This may take several seconds...");?>', 60);
 	$.post(
 		"actionHandler/ajaxSet_wizard_step2.jst",
