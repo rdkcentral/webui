@@ -951,7 +951,7 @@ else if($offlinePrivateNetworkHost[$x.toString()]['Connection']=="Ethernet"){pri
 				$HostnameRaw = $offXHSClientArr[$i]['X_CISCO_COM_HostName'];
 				$Hostname    = htmlspecialchars($HostnameRaw, ENT_NOQUOTES, 'UTF-8');
 				$MACAddress  = strtoupper($offXHSClientArr[$i]['Chaddr']);
-				$disconnectData = htmlspecialchars(json_encode({"xhs-ssid": "3", "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), 0, 'UTF-8');
+				$disconnectData = htmlspecialchars(json_encode({"xhs-ssid": "3", "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), ENT_NOQUOTES, 'UTF-8').replace(/"/g, '&quot;');
 				$IPv4Address = $offXHSClientArr[$i]['IPv4Address'];
 				if($i % 2) $odd = "";
 					else $odd = " class='odd'";
