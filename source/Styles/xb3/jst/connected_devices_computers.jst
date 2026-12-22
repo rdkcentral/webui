@@ -1043,7 +1043,7 @@ else if($offlinePrivateNetworkHost[$x.toString()]['Connection']=="Ethernet"){pri
                                 $frequency_band = (strstr($frequency_band,"5G")) ? "5 GHz" : "2.4 GHz";
                                 $WiFiType = "Wi-Fi " + $frequency_band;
 	      		}
-                        $disconnectData = htmlspecialchars(json_encode({"gre_ssid": $gre_ssid, "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), 0, 'UTF-8');
+                        $disconnectData = htmlspecialchars(json_encode({"gre_ssid": $gre_ssid, "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), ENT_NOQUOTES, 'UTF-8').replace(/"/g, '&quot;');
 	         	if($i % 2) $odd = "";
 					else $odd = " class='odd'";
          		echo( '<tr' +$odd+ '>');
