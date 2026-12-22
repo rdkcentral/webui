@@ -652,7 +652,7 @@ function getTitle(val){
 		}
 		else {
 			if(($CloudUIEnable == "true" ) || $onlinePrivateNetworkHost[$x.toString()]['Blocked']) $style = "&nbsp;";
-			else $style = "<input type='button' id=" + "'online-X-" +$k+ "'" + " value='X' tabindex='0' title='add this device to Blocked Devices List' name=" + "'"+htmlspecialchars(json_encode({"dev_name": $dev_name, "mac_addr": $mac_addr}), 0, 'UTF-8')+"'" + " class=\"btn confirm private\"></input>";
+			else $style = "<input type='button' id=" + "'online-X-" +$k+ "'" + " value='X' tabindex='0' title='add this device to Blocked Devices List' name=" + "'"+json_encode({"dev_name": $dev_name, "mac_addr": $mac_addr}).replace(/'/g, '&#039;')+"'" + " class=\"btn confirm private\"></input>";
 		}
 		$editStyle = "<input type='button' value='Edit' tabindex='0' id=" + "'btn-" +$onlinePrivateNetworkHost[$x.toString()]['instanceID'] + "-" +$k+ "'"+ " data-edit-target=" + "'edit-device-" +$onlinePrivateNetworkHost[$x.toString()]['instanceID'] + "-" +$k+ "'" + " class=\"btn private edbutton mlo-edit-btn\"></input>";
 		if($k % 2)  $odd = "";
