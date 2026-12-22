@@ -142,11 +142,16 @@ if(!$isMSO) {
 
 function isLocalIPv6($addr)
 {
-    $addr = $addr.toLowerCase();
-    $isLocalAddr = (strcmp($addr,$LanGwIPv6.toLowerCase()) == 0
-        || strcmp($addr,$LanGwIP['localAddr'].toLowerCase()) == 0
-        || strcmp($addr,$LanGwIP['globalAddr'].toLowerCase()) == 0
-        || strcmp($addr,$LanGwIP['ulaAddr'].toLowerCase()) == 0);
+    $addr = explode('%', $addr);
+    $addr = $addr[0].toLowerCase();
+
+    $isLocalAddr = (
+        (typeof $LanGwIPv6 != "undefined" && $LanGwIPv6 != "" &&
+            strcmp($addr, $LanGwIPv6.toLowerCase()) == 0) ||
+        strcmp($addr, $LanGwIP['localAddr'].toLowerCase()) == 0 ||
+        strcmp($addr, $LanGwIP['globalAddr'].toLowerCase()) == 0 ||
+        strcmp($addr, $LanGwIP['ulaAddr'].toLowerCase()) == 0
+    );
 
     return $isLocalAddr &&
         ($_SERVER['SERVER_PORT'] == "80" || $_SERVER['SERVER_PORT'] == "443");
