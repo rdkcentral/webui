@@ -96,10 +96,23 @@ if (array_key_exists('band_steering', $arConfig))
 }
 else
 {
-	$i = $arConfig['ssid_number'];
-	$get_channel_automatic 	= getStr("Device.WiFi.Radio."+$i+".AutoChannelEnable");
-	$get_wireless_mode 	= getStr("Device.WiFi.Radio."+$i+".OperatingStandards");
-	$get_channel_bandwidth 	= getStr("Device.WiFi.Radio."+$i+".OperatingChannelBandwidth");
+	$targetUsesRadioId = ("save_config" == $arConfig['target']) || ("save_enable" == $arConfig['target'] && "radio_enable" == $arConfig['sub_target']);
+	$targetUsesAccessPointId = ("wps_ssid" == $arConfig['target']) || ("mac_ssid" == $arConfig['target']) || ("save_filter" == $arConfig['target']);
+	if ($targetUsesRadioId || $targetUsesAccessPointId) {
+		$allowedSsidNumbers = ["1", "2"]/*p2j-array*/;
+		if ($targetUsesAccessPointId && ("mac_ssid" == $arConfig['target'] || "save_filter" == $arConfig['target']) && "mso" == $_SESSION["loginuser"]) {
+			$allowedSsidNumbers = ["1", "2", "3", "4", "5", "6"]/*p2j-array*/;
+		}
+		if (!array_key_exists('ssid_number', $arConfig) || !isValInArray($arConfig['ssid_number'], $allowedSsidNumbers)) {
+			LogStr(" : security_event:invalid_ssid_number");
+			http_response_code(400);
+			echo('{"error":"invalid_ssid_number"}');
+			exit(0);
+		}
+		$i = $arConfig['ssid_number'];
+	} else {
+		$i = "";
+	}
 	// this method for only restart a certain SSID
 	function MiniApplySSID($ssid) {
 		$apply_id = (1 << intval($ssid)-1);
@@ -107,7 +120,12 @@ else
 		setStr("Device.WiFi.Radio."+$apply_rf+".X_CISCO_COM_ApplySettingSSID", $apply_id, false);
 		setStr("Device.WiFi.Radio."+$apply_rf+".X_CISCO_COM_ApplySetting", "true", true);
 	}
-	$channel = getStr("Device.WiFi.Radio."+$i+".AutoChannelEnable");
+	if ("save_config" == $arConfig['target']) {
+		$get_channel_automatic = getStr("Device.WiFi.Radio."+$i+".AutoChannelEnable");
+		$get_wireless_mode = getStr("Device.WiFi.Radio."+$i+".OperatingStandards");
+		$get_channel_bandwidth = getStr("Device.WiFi.Radio."+$i+".OperatingChannelBandwidth");
+		$channel = getStr("Device.WiFi.Radio."+$i+".AutoChannelEnable");
+	}
 	if ("save_config" == $arConfig['target'])
 	{
 		//save_basic & save_advance is only for mso

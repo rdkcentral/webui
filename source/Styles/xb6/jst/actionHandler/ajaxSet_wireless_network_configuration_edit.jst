@@ -26,9 +26,9 @@ $jsConfig = $_POST['configInfo'];
 // $jsConfig = '{"radio_enable":"true", "network_name":"ssid1", "wireless_mode":"b,g,n", "security":"WPA2_PSK_AES", "channel_automatic":"false", "channel_number":"6", "network_password":"123456789", "broadcastSSID":"true", "ssid_number":"1"}';
 $arConfig = json_decode($jsConfig, true);
 //print_r($arConfig);
+$i = array_key_exists('ssid_number', $arConfig) ? String($arConfig['ssid_number']) : "";
 $thisUser = $arConfig['thisUser'];
 /*********************************************************************************************/
-$i = $arConfig['ssid_number'];
 $partnerId = getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.PartnerId");
 $Mesh_Enable 	= getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_xOpsDeviceMgmt.Mesh.Enable");
 $Mesh_State 	= getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_xOpsDeviceMgmt.Mesh.State");
@@ -44,6 +44,12 @@ if($RadioNumberOfEntries)
 		if($OperatingChannelBandwidth == "6GHz")
 			break;
 	}
+}
+if (!isValInArray($i, ["1", "2"]/*p2j-array*/) && !(($OperatingChannelBandwidth == "6GHz") && ("17" == $i))) {
+	LogStr(" : security_event:invalid_ssid_number");
+	http_response_code(400);
+	echo('{"error":"invalid_ssid_number"}');
+	exit(0);
 }
 if(($OperatingChannelBandwidth == "6GHz") && ($i == 17))
 {
@@ -63,10 +69,10 @@ if($radio_band == "6") $Radio_3_Support_Modes = getStr("Device.WiFi.Radio.3.Supp
 
 $get_ssid_enable 	= getStr("Device.WiFi.SSID."+$i+".Enable");
 $get_ssid_name        = getStr("Device.WiFi.SSID."+$i+".SSID");
-$get_channel_automatic 	= getStr("Device.WiFi.Radio."+$i+".AutoChannelEnable");
-$get_channel 		= getStr("Device.WiFi.Radio."+$i+".Channel");
-$get_wireless_mode 	= getStr("Device.WiFi.Radio."+$i+".OperatingStandards");
-$get_channel_bandwidth 	= getStr("Device.WiFi.Radio."+$i+".OperatingChannelBandwidth");
+$get_channel_automatic 	= getStr("Device.WiFi.Radio."+$r+".AutoChannelEnable");
+$get_channel 		= getStr("Device.WiFi.Radio."+$r+".Channel");
+$get_wireless_mode 	= getStr("Device.WiFi.Radio."+$r+".OperatingStandards");
+$get_channel_bandwidth 	= getStr("Device.WiFi.Radio."+$r+".OperatingChannelBandwidth");
 $get_encrypt_mode	= getStr("Device.WiFi.AccessPoint."+$i+".Security.ModeEnabled");
 $get_encrypt_method	= getStr("Device.WiFi.AccessPoint."+$i+".Security.X_CISCO_COM_EncryptionMethod");
 $WifiPersonalizationEnable = getStr("Device.DeviceInfo.X_RDKCENTRAL-COM_WiFiNeedsPersonalization");
