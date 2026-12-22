@@ -226,7 +226,7 @@ button.onclick=add1
 						$ids=explode(",",getInstanceIDs("Device.X_CISCO_COM_DDNS.Service."));
 						for($key in $ids) { $j=$ids[$key];/*p2j-foreach*/
 							$spName		=getStr("Device.X_CISCO_COM_DDNS.Service."+$j+".ServiceName");
-							$escapedSpName = htmlspecialchars($spName, 0, 'UTF-8');
+							$escapedSpName = htmlspecialchars($spName, ENT_NOQUOTES, 'UTF-8').replace(/"/g, '&quot;');
 							$serviceStatus	=getStr("Device.X_CISCO_COM_DDNS.Service."+$j+".Enable");
 							if(strcasecmp($sp,$spName) == 0) echo( '<option value="'+$escapedSpName+'">'+$escapedSpName+'</option>');
 							else if(strcasecmp($serviceStatus,"false") == 0) echo( '<option value="'+$escapedSpName+'">'+$escapedSpName+'</option>');

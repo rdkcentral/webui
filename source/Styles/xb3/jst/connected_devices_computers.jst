@@ -769,7 +769,7 @@ else if($offlinePrivateNetworkHost[$x.toString()]['Connection']=="Ethernet"){pri
 		$editStyle = "<input type='button' value='Edit' tabindex='0' id=" + "'btn-" +$offlinePrivateNetworkHost[$x.toString()]['instanceID'] + "-" +$k+ "'"+ " data-edit-target=" + "'offline-edit-device-" +$offlinePrivateNetworkHost[$x.toString()]['instanceID'] + "-" +$k+ "'" + " class=\"btn private edbutton mlo-edit-btn\"></input>";
     	if($k % 2) $odd = "";
     	else $odd = " class='odd'";
-	echo('<input type="hidden" id=devicename_'+$k+' value="'+htmlspecialchars($dev_name, 0, 'UTF-8')+'">');
+	echo('<input type="hidden" id=devicename_'+$k+' value="'+String($dev_name).replace(/"/g, '&quot;').replace(/'/g, '&#039;')+'">');
     	echo( "\
 		    <tr " + "'" +$odd+ "'" + ">\
 	        <td headers='offline-device-host-name'><a href='javascript:void(0)' tabindex='0' class=\"label device-name private\"><u>\
