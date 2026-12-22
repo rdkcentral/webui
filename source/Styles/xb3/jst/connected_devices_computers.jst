@@ -906,7 +906,7 @@ else if($offlinePrivateNetworkHost[$x.toString()]['Connection']=="Ethernet"){pri
 				$HostnameRaw = $onXHSClientArr[$i]['X_CISCO_COM_HostName'];
 				$Hostname    = htmlspecialchars($HostnameRaw, ENT_NOQUOTES, 'UTF-8');
 				$MACAddress  = strtoupper($onXHSClientArr[$i]['Chaddr']);
-				$disconnectData = htmlspecialchars(json_encode({"xhs-ssid": "3", "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), 0, 'UTF-8');
+				$disconnectData = htmlspecialchars(json_encode({"xhs-ssid": "3", "dev_name": $HostnameRaw, "mac_addr": $MACAddress}), ENT_NOQUOTES, 'UTF-8').replace(/"/g, '&quot;');
 				$IPv4Address = $onXHSClientArr[$i]['IPv4Address'];
 				$RSSILevel = (typeof($onXHSAssoDeviceArr[$i]['SignalStrength'])=="undefined") ? " " : $onXHSAssoDeviceArr[$i]['SignalStrength'];
 				if($i % 2) $odd = "";

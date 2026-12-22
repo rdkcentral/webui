@@ -138,9 +138,11 @@ if (array_key_exists('band_steering', $arConfig))
 }
 else
 {
-	if ($targetUsesRadioId || $targetUsesApplyIndex) {
+	if ($targetUsesRadioId || $targetUsesApplyIndex || "save_filter" == $arConfig['target']) {
 		if($i == "17")
 			$r=3;   //17th is private ssid for 6 GHz(radio 3)
+		else if ("save_filter" == $arConfig['target'])
+			$r = (2 - intval($i)%2);
 		else
 			$r = $i;
 		if ("save_config" == $arConfig['target']) {
