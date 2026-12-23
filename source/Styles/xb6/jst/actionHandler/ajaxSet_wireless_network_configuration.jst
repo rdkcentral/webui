@@ -412,7 +412,7 @@ else
 				// $host = explode(".", "Device.WiFi.SSID.1.");
 				if (in_array("WiFi", $host))
 				{
-					if ($i == $host[3])
+					if ($i == $host[3] || ($i == 1 && $host[3] == 9))
 					{
 						array_push($at, [$actualTableInstance[$j.toString()]["HostName"], $actualTableInstance[$j.toString()]["PhysAddress"]]/*p2j-array*/);
 					}

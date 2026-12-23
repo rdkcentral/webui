@@ -414,7 +414,7 @@ else
 			$actualTableInstance = getParaValues($rootObjName, $paramNameArray, $mapping_array, true);
 			for ($j=0; $j<count($actualTableInstance); $j++)
 			{
-				if (hasMloSsidMatch($actualTableInstance[$j.toString()], $actualTableInstance[$j.toString()]["__id"], $i)) {
+				if (hasMloSsidMatch($actualTableInstance[$j.toString()], $actualTableInstance[$j.toString()]["__id"], $i) || ($i == 1 && hasMloSsidMatch($actualTableInstance[$j.toString()], $actualTableInstance[$j.toString()]["__id"], 9))) {
 					array_push($at, [$actualTableInstance[$j.toString()]["HostName"], $actualTableInstance[$j.toString()]["PhysAddress"]]/*p2j-array*/);
 				}
 			}	

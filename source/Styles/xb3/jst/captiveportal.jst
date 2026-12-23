@@ -183,6 +183,10 @@
 				$frequency_band = (strstr($freq_band,"5G")) ? "5G" : "2.4G";
 				$host['connectionType'] = "Wi-Fi "+$frequency_band;
 			}
+			else if (stristr($interface, "WiFi.SSID.9")) {
+				$host['networkType'] = "Private";
+				$host['connectionType'] = "Wi-Fi 2.4G";
+			}
 			else if (stristr($interface, "WiFi.SSID.2")) {
 				$host['networkType'] = "Private";
 				$frequency_band = (strstr($freq_band1,"5G")) ? "5G" : "2.4G";
@@ -225,7 +229,7 @@
 				if(stristr($value["IPAddress"], $clientIP)){
 					$selectedLayer1Interface = getMloLayer1Interface($value, $value["__id"]);
 					if(stristr($selectedLayer1Interface, "Ethernet")){ $connectionType = "Ethernet"; }
-					else if(stristr($selectedLayer1Interface, "WiFi.SSID.1")){ $connectionType = "WiFi"; }//WiFi 2.4GHz
+					else if(stristr($selectedLayer1Interface, "WiFi.SSID.1") || stristr($selectedLayer1Interface, "WiFi.SSID.9")){ $connectionType = "WiFi"; }//WiFi 2.4GHz
 					else if(stristr($selectedLayer1Interface, "WiFi.SSID.2")){ $connectionType = "WiFi"; }//WiFi 5GHz
 					else if(stristr($selectedLayer1Interface, "Public")){ $connectionType = "WiFi"; }//WiFi Public
 					else { $connectionType = "Ethernet"; }
