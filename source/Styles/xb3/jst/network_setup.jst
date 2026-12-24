@@ -1057,7 +1057,7 @@ for ($i=1, $j=1; $i<count($ec_ids); $i++)
         if (strpos($partnerId, "sky-") !== false) {
 		if($fileget){
 			$ids_get = "Device.X_RDK_WanManager.CPEInterface.";
-			$wanManagerVersion = getStr("Device.X_RDK_WanManager.Version");
+			$wanManagerVersion = getStr("Device.X_RDK_WanManager.DMLVersion");
 			if($wanManagerVersion < 1.5){
 				$ids_get = "Device.X_RDK_WanManager.CPEInterface.";
 				$wanStatus_dm = ".Wan.ActiveLink";

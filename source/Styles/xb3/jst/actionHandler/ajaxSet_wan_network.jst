@@ -34,7 +34,7 @@ $arConfig = json_decode($jsConfig, true);
 $thisUser = $_SESSION["loginuser"];
 if($thisUser=="admin"){
 	if($autoWanEnable=="true"){
-		if(getStr("Device.X_RDK_WanManager.Version") < 1.5){
+		if(getStr("Device.X_RDK_WanManager.DMLVersion") < 1.5){
 			setStr("Device.X_RDKCENTRAL-COM_EthernetWAN.SelectedOperationalMode", $arConfig['wan_network'], true);
 		}
 		else {

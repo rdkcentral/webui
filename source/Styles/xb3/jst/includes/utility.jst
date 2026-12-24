@@ -1175,7 +1175,7 @@ function getRoundedTime(){
 /**
 * Description:
 * check and return DMs for WAN IPv4 & IPv6 status
-* IF DM - "Device.X_RDK_WanManager.Version" is not available
+* IF DM - "Device.X_RDK_WanManager.DMLVersion" is not available
 ** THEN older DMLs are used which are in IF block
 *
 * return: {
@@ -1187,7 +1187,7 @@ function getWanDMs(){
 	$ipv4_status_dm = '';
 	$ipv6_status_dm = '';
 	$interfaceDMs = {};
-	$wanManagerVersion = getStr("Device.X_RDK_WanManager.Version");
+	$wanManagerVersion = getStr("Device.X_RDK_WanManager.DMLVersion");
 	if($wanManagerVersion < 1.5) {
 		$interfaceDMs = {
 			interface	: "Device.X_RDK_WanManager.CPEInterface.",
@@ -1220,21 +1220,21 @@ function getWanDMs(){
 * Description:
 * return the DML of FirstUpstreamIpInterface
 *
-* IF Device.X_RDK_WanManager.Version is < 1.5
+* IF Device.X_RDK_WanManager.DMLVersion is < 1.5
 ** return value of com.cisco.spvtg.ccsp.pam.Helper.FirstUpstreamIpInterface
 * ELSE
 ** find Device.X_RDK_WanManager.Interface.{i}.Status having "Up"
 ** then for same index get and return value of
 ** Device.X_RDK_WanManager.Interface.1.VirtualInterface.1.IP.Interface
 *
-* IF DM - "Device.X_RDK_WanManager.Version" is not available
+* IF DM - "Device.X_RDK_WanManager.DMLVersion" is not available
 ** THEN older DMLs are used which are in IF block
 *
 * return: Device.IP.Interface.1
 */
 function getFirstUpstreamIpInterface(){
 	$fistUSif = "";
-	$wanManagerVersion = getStr("Device.X_RDK_WanManager.Version");
+	$wanManagerVersion = getStr("Device.X_RDK_WanManager.DMLVersion");
 	if($wanManagerVersion < 1.5) {
 		$fistUSif = getStr("com.cisco.spvtg.ccsp.pam.Helper.FirstUpstreamIpInterface");
 	}
@@ -1259,20 +1259,20 @@ function getFirstUpstreamIpInterface(){
 * Description:
 * return the DML of FirstDownstreamIpInterface
 *
-* IF Device.X_RDK_WanManager.Version is < 1.5
+* IF Device.X_RDK_WanManager.DMLVersion is < 1.5
 ** return value of com.cisco.spvtg.ccsp.pam.Helper.FirstUpstreamIpInterface
 * ELSE
 ** find Device.IP.Interface.{i}.Alias having "Primary LAN"
 ** then use same index as FirstDownstreamIpInterface
 *
-* IF DM - "Device.X_RDK_WanManager.Version" is not available
+* IF DM - "Device.X_RDK_WanManager.DMLVersion" is not available
 ** THEN older DMLs are used which are in IF block
 *
 * return: Device.IP.Interface.4
 */
 function getFirstDownstreamIpInterface(){
 	$fistDSif = "";
-	$wanManagerVersion = getStr("Device.X_RDK_WanManager.Version");
+	$wanManagerVersion = getStr("Device.X_RDK_WanManager.DMLVersion");
 	if($wanManagerVersion < 1.5) {
 		$fistDSif = getStr("com.cisco.spvtg.ccsp.pam.Helper.FirstDownstreamIpInterface");
 	}
@@ -1480,7 +1480,7 @@ function get_mapt_status()
 */
 function current_operationalMode()
 {
-        if(getStr("Device.X_RDK_WanManager.Version") < 1.5){
+        if(getStr("Device.X_RDK_WanManager.DMLVersion") < 1.5){
                   $selectedOperationalMode=getStr("Device.X_RDKCENTRAL-COM_EthernetWAN.SelectedOperationalMode");
 		  }
         else{

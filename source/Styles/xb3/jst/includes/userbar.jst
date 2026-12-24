@@ -116,7 +116,7 @@ setTimeout(function(){
 					$fileget = file_exists("/tmp/OS_WANMANAGER_ENABLED");
 					if($fileget){
 						$interfaceDMs = {};
-						$wanManagerVersion = getStr("Device.X_RDK_WanManager.Version");
+						$wanManagerVersion = getStr("Device.X_RDK_WanManager.DMLVersion");
 						if($wanManagerVersion < 1.5){
 							$interfaceDMs = {
 								interface       : "Device.X_RDK_WanManager.CPEInterface.",
